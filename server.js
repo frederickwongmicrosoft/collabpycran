@@ -9,6 +9,7 @@ const app = next({ dev });
 const handle = app.getRequestHandler();
 
 const activeProcesses = {};
+const activeTimers = {}; // Menyimpan timer timeout per room
 
 app.prepare().then(() => {
   const server = createServer((req, res) => {
@@ -27,9 +28,15 @@ app.prepare().then(() => {
     });
 
     socket.on("run-code", ({ roomId, code }) => {
+      // Hentikan proses lama jika masih berjalan
       if (activeProcesses[roomId]) {
         activeProcesses[roomId].kill();
         delete activeProcesses[roomId];
+      }
+      // Hentikan timer lama jika ada
+      if (activeTimers[roomId]) {
+        clearTimeout(activeTimers[roomId]);
+        delete activeTimers[roomId];
       }
 
       io.to(roomId).emit("terminal-clear");
@@ -38,6 +45,19 @@ app.prepare().then(() => {
       try {
         const pythonProcess = spawn("python", ["-c", code]);
         activeProcesses[roomId] = pythonProcess;
+
+        // FITUR TIMEOUT 10 DETIK
+        activeTimers[roomId] = setTimeout(() => {
+          if (activeProcesses[roomId]) {
+            activeProcesses[roomId].kill();
+            delete activeProcesses[roomId];
+            delete activeTimers[roomId];
+            io.to(roomId).emit(
+              "terminal-output",
+              "\n[Error: Execution stopped. Program exceeded the 10-second time limit (Infinite Loop?)]\n"
+            );
+          }
+        }, 10000); // 10000 milidetik = 10 detik
 
         pythonProcess.stdout.on("data", (data) => {
           io.to(roomId).emit("terminal-output", data.toString());
@@ -48,6 +68,12 @@ app.prepare().then(() => {
         });
 
         pythonProcess.on("close", (code) => {
+          // Bersihkan timer jika program selesai sebelum 10 detik
+          if (activeTimers[roomId]) {
+            clearTimeout(activeTimers[roomId]);
+            delete activeTimers[roomId];
+          }
+
           io.to(roomId).emit(
             "terminal-output",
             `\n[Process finished with exit code ${code}]\n`
@@ -66,8 +92,12 @@ app.prepare().then(() => {
       if (activeProcesses[roomId]) {
         activeProcesses[roomId].kill();
         delete activeProcesses[roomId];
-        io.to(roomId).emit("terminal-output", "\n[Process stopped by user]\n");
       }
+      if (activeTimers[roomId]) {
+        clearTimeout(activeTimers[roomId]);
+        delete activeTimers[roomId];
+      }
+      io.to(roomId).emit("terminal-output", "\n[Process stopped by user]\n");
     });
 
     socket.on("terminal-input", ({ roomId, input }) => {
