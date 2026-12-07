@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<img width="1913" height="961" alt="image" src="https://github.com/user-attachments/assets/32ad4912-b193-45d0-ad4b-8625bc2b2210" />
 
-## Getting Started
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**I use Node.js to handle server logic, incoming connections, and executes a python code in a real-time in the server's background, Next.js for handling all the web page structure which is Front End, Dynamic route management like unique URL spaces for each session, UI component rendering, and seamless API route integration, Socket.io for a real time based of Websocket between client and server, and Monaco as a syntax highlighting.**
+## The Security System implemented :
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. I created a session isolation based on a random room ID, so each collaboration session uses a dynamic URL , so the user can only see or change the code if they have that spesific link, preventing data collisions between different user.
+2. I created a process management, it's like ensuring there is only one active python process per room in the same time. If the user click the run button multiple times, the previous process will be immediately stopped ( inside server.js [ kill() ] ) before starting the new one to avoic the memory leak to the server.
+3. The connection also encrypted because it is hosted in Render and connected to the Supabase, so all of the traffic whether for web pages or real-time ( Secure WebSocket/WSS) has already encrypted while the transit over the internet.
+4. I also make the API Keys and the URL Supabase are not hardcoded into the source code that is uploaded to GitHub, instead, they are stored separately using environment variables ( .env / Enviroment variables in Render ), so it won't be exposed to public.
+5. I also add the execution timeout in server.js to avoid the risk of the Infinite loop, the process will be stopped if the python runs above 10 seconds.
+```
+## Future plan for the improvement
+```
+I also thinking about the industrial scale architecture in the future, my plan is to make it execute the python into the Docker container to achieve complete security isolation through sandboxing.
+```
+## I'm using Render to generate a public URL
+```
+https://collabpycran.onrender.com
+```
