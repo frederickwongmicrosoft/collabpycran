@@ -18,3 +18,17 @@ I also thinking about the industrial scale architecture in the future, my plan i
 ```
 https://collabpycran.onrender.com
 ```
+## HOW TO USE THIS WEB
+```
+1. You can just use this as the solo or group python compiler
+2. You can click copy link on the top-right, and share to people you want to work with
+3. You can type code inside this, and click run to see the output
+4. You can download the python file by clicking Donwload .py on the top-right
+```
+
+## THE PURPOSE OF THIS WEB
+```
+This web is designed for the collaboration python programming project.
+This is useful for teacher to teach student, so the student can type the code and the teacher can see it immediately.
+I ( the developer ) was using this to do the first semester python project in my college with my groups.
+```
